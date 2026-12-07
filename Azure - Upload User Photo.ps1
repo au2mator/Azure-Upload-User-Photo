@@ -8,6 +8,7 @@
 # v 1.1 Works with new Filepicker Question Type: https://click.au2mator.com/QuestionFile/
 # v 2.0 Migrated to Code Template V 2.0 (au2mator Hook, a2m_ variables, KeyVault/Stored/Other authentication,
 #       multi language mails via Graph API or SMTP, multi language end user texts, log levels)
+# v 2.1 Bugfixes: upload response kept out of the return
 #
 # Init Release: 21.04.2021
 # Last Update: 07.12.2026
@@ -1075,7 +1076,8 @@ try {
             Write-au2matorLog -Type INFO -Text "file Path: $($File.FullName)"
 
             $URLPhoto = "https://graph.microsoft.com/v1.0/users/$UPN/photo/`$value"
-            Invoke-WebRequest -uri $URLPhoto -Headers $headers -Method PUT -Infile $($File.FullName) -ContentType 'image/jpg'
+            # Fix v2.1: the web response object was written to the output stream and became part of the au2mator return
+            $null = Invoke-WebRequest -uri $URLPhoto -Headers $headers -Method PUT -Infile $($File.FullName) -ContentType 'image/jpg'
 
             Write-au2matorLog -Type INFO -Text "Photo was uploaded"
 
